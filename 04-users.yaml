@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users
+  namespace: lab2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: users
+  template:
+    metadata:
+      labels:
+        app: users
+    spec:
+      containers:
+        - name: users
+          image: hashicorp/http-echo:1.0
+          args: ["-listen=:5678", "-text=users-service: alice, bob, carol"]
+          ports:
+            - containerPort: 5678
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users
+  namespace: lab2
+spec:
+  selector:
+    app: users
+  ports:
+    - port: 5678
+      targetPort: 5678
